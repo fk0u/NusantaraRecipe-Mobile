@@ -1,0 +1,2 @@
+C:/Users/HP VICTUS/Downloads/NotepadApps/android/app/.cxx/debug/706w3y2c/x86_64/CMakeFiles/edit_cache.dir
+C:/Users/HP VICTUS/Downloads/NotepadApps/android/app/.cxx/debug/706w3y2c/x86_64/CMakeFiles/rebuild_cache.dir

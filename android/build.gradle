@@ -1,0 +1,41 @@
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+def envBuildRoot = System.getenv('FLUTTER_BUILD_ROOT')?.trim()
+def systemDrive = System.getenv('SystemDrive')?.trim()?.replace('\\', '/')
+def safeDefaultBuildRoot = systemDrive != null
+    ? file("${systemDrive}/flutter_build/${rootProject.name}")
+    : file('../build')
+
+rootProject.buildDir = envBuildRoot?.isEmpty() == false
+    ? file(envBuildRoot)
+    : safeDefaultBuildRoot
+
+subprojects { project ->
+    project.buildDir = "${rootProject.buildDir}/${project.name}"
+    project.evaluationDependsOn(':app')
+}
+
+tasks.register("clean", Delete) {
+    delete rootProject.buildDir
+}
+
+def repoRootDir = rootProject.projectDir.parentFile
+def flutterCliOutputDir = new File(repoRootDir, "build/app/outputs/flutter-apk")
+
+gradle.taskGraph.afterTask { task ->
+    if (task.project.path == ':app' && task.name.startsWith('assemble')) {
+        def producedFlutterApkDir = new File(rootProject.buildDir, "app/outputs/flutter-apk")
+        if (producedFlutterApkDir.exists()) {
+            flutterCliOutputDir.mkdirs()
+            copy {
+                from producedFlutterApkDir
+                into flutterCliOutputDir
+            }
+        }
+    }
+}
